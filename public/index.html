@@ -271,15 +271,19 @@
 
         <label for="genaiMode">GenAI Backend Mode</label>
         <select id="genaiMode">
-          <option value="auto" selected>auto (Cloud if key set, else Offline)</option>
+          <option value="auto" selected>auto (Cloud if configured, else Offline)</option>
           <option value="offline">offline (Deterministic Linguistic Brief)</option>
           <option value="off">off (100% Pure Classic NLP)</option>
+          <option value="groq">groq (qwen/qwen3.8-27b)</option>
           <option value="gemini">gemini (Requires API Key)</option>
           <option value="openai">openai (Requires API Key)</option>
         </select>
 
         <label for="maxGenai">Max Flagged Clauses Sent to GenAI: <span id="maxGenaiVal">3</span></label>
         <input type="range" id="maxGenai" min="0" max="6" value="3" style="width:100%;" />
+
+        <label for="groqKey">Optional Groq Key Override (session only)</label>
+        <input type="password" id="groqKey" placeholder="gsk_... (optional)" />
 
         <label for="geminiKey">Optional Gemini Key (session only)</label>
         <input type="password" id="geminiKey" placeholder="AIza... (optional)" />
@@ -487,6 +491,7 @@
           fd.append("file", f);
           fd.append("genai_mode", document.getElementById("genaiMode").value);
           fd.append("max_genai_clauses", maxGenai.value);
+          fd.append("groq_api_key", document.getElementById("groqKey").value);
           fd.append("gemini_api_key", document.getElementById("geminiKey").value);
           fd.append("openai_api_key", document.getElementById("openaiKey").value);
           res = await fetch("/api/analyze-file", { method: "POST", body: fd });
@@ -499,6 +504,7 @@
               text: docText.value,
               genai_mode: document.getElementById("genaiMode").value,
               max_genai_clauses: Number(maxGenai.value),
+              groq_api_key: document.getElementById("groqKey").value || null,
               gemini_api_key: document.getElementById("geminiKey").value || null,
               openai_api_key: document.getElementById("openaiKey").value || null,
             }),

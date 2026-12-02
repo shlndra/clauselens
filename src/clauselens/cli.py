@@ -168,7 +168,7 @@ def build_parser() -> argparse.ArgumentParser:
     analyze_p.add_argument("target", help="Path to .txt/.md/.docx/.pdf file or sample filename in data/samples/")
     analyze_p.add_argument(
         "--genai-mode",
-        choices=["auto", "offline", "gemini", "openai", "off"],
+        choices=["auto", "offline", "groq", "gemini", "openai", "off"],
         default="auto",
         help="Bounded GenAI backend mode (default: auto).",
     )

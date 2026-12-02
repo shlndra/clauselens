@@ -34,6 +34,7 @@ class AnalyzeTextRequest(BaseModel):
     text: str = Field(min_length=10, max_length=250_000)
     genai_mode: GenAIMode = "auto"
     max_genai_clauses: int = Field(default=3, ge=0, le=8)
+    groq_api_key: str | None = None
     gemini_api_key: str | None = None
     openai_api_key: str | None = None
 
@@ -53,6 +54,7 @@ def _resolve_samples_dir() -> Path:
 def _build_pipeline(
     genai_mode: GenAIMode,
     max_genai_clauses: int,
+    groq_api_key: str | None = None,
     gemini_api_key: str | None = None,
     openai_api_key: str | None = None,
 ) -> ClauseLensPipeline:
@@ -60,6 +62,8 @@ def _build_pipeline(
         genai_mode_override=genai_mode,
         max_genai_clauses_override=max_genai_clauses,
     )
+    if groq_api_key and groq_api_key.strip():
+        settings.groq_api_key = groq_api_key.strip()
     if gemini_api_key and gemini_api_key.strip():
         settings.gemini_api_key = gemini_api_key.strip()
     if openai_api_key and openai_api_key.strip():
@@ -110,6 +114,7 @@ def analyze_text(payload: AnalyzeTextRequest) -> JSONResponse:
     pipeline = _build_pipeline(
         genai_mode=payload.genai_mode,
         max_genai_clauses=payload.max_genai_clauses,
+        groq_api_key=payload.groq_api_key,
         gemini_api_key=payload.gemini_api_key,
         openai_api_key=payload.openai_api_key,
     )
@@ -128,6 +133,7 @@ async def analyze_uploaded_file(
     file: UploadFile = File(...),
     genai_mode: GenAIMode = Form("auto"),
     max_genai_clauses: int = Form(3),
+    groq_api_key: str = Form(""),
     gemini_api_key: str = Form(""),
     openai_api_key: str = Form(""),
 ) -> JSONResponse:
@@ -146,6 +152,7 @@ async def analyze_uploaded_file(
     pipeline = _build_pipeline(
         genai_mode=genai_mode,
         max_genai_clauses=max(0, min(8, max_genai_clauses)),
+        groq_api_key=groq_api_key or None,
         gemini_api_key=gemini_api_key or None,
         openai_api_key=openai_api_key or None,
     )

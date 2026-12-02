@@ -198,12 +198,14 @@ def _build_llm_prompt(
     }
     return (
         "You are a concise contract risk translator. Using ONLY the pre-extracted NLP JSON findings below, "
-        "return valid JSON with exactly two keys:\n"
-        '1. "executive_tldr": string (2 concise plain-English sentences summarizing top risks and gaps).\n'
-        '2. "briefs": array of objects, one per "id" in flagged_clause_digests, each with:\n'
-        '   - "clause_id": exact id (e.g. "C04")\n'
-        '   - "plain_english": 2 short plain-English sentences explaining why this clause matters\n'
-        '   - "review_question": 1 concrete negotiation or clarification question\n\n'
+        "return valid JSON matching this exact structure:\n"
+        "{\n"
+        '  "executive_tldr": "Two concise plain-English sentences summarizing top risks and gaps.",\n'
+        '  "briefs": [\n'
+        '    {"clause_id": "C01", "plain_english": "Two short sentences.", "review_question": "One question?"}\n'
+        "  ]\n"
+        "}\n\n"
+        "Include one separate object in \"briefs\" for EACH item in flagged_clause_digests. "
         "Do not invent facts or deadlines not present in the JSON.\n\n"
         f"NLP_DIGEST:\n{json.dumps(payload, ensure_ascii=False)}"
     )
@@ -290,16 +292,68 @@ def _call_openai(prompt: str, settings: Settings) -> dict[str, Any]:
     return json.loads(content)
 
 
+def _parse_json_object(raw_text: str) -> dict[str, Any]:
+    text = raw_text.strip()
+    try:
+        return json.loads(text)
+    except json.JSONDecodeError:
+        start = text.find("{")
+        end = text.rfind("}")
+        if start != -1 and end > start:
+            return json.loads(text[start : end + 1])
+        raise
+
+
+def _call_groq(prompt: str, settings: Settings) -> dict[str, Any]:
+    if not settings.groq_api_key:
+        raise RuntimeError("GROQ_API_KEY is not configured.")
+    payload: dict[str, Any] = {
+        "model": settings.groq_model,
+        "temperature": 0.2,
+        "max_completion_tokens": 1200,
+        "response_format": {"type": "json_object"},
+        "messages": [
+            {"role": "system", "content": "Return strictly valid JSON grounded in the provided NLP digest."},
+            {"role": "user", "content": prompt},
+        ],
+    }
+    if "gpt-oss" in settings.groq_model or "qwen" in settings.groq_model:
+        payload["reasoning_effort"] = "low"
+
+    req = urllib.request.Request(
+        "https://api.groq.com/openai/v1/chat/completions",
+        data=json.dumps(payload).encode("utf-8"),
+        headers={
+            "Content-Type": "application/json",
+            "Authorization": f"Bearer {settings.groq_api_key}",
+            "User-Agent": "ClauseLens/0.1",
+        },
+        method="POST",
+    )
+    try:
+        with urllib.request.urlopen(req, timeout=18) as resp:
+            raw = json.loads(resp.read().decode("utf-8"))
+    except urllib.error.HTTPError as exc:
+        detail = exc.read().decode("utf-8", errors="replace")[:200]
+        raise RuntimeError(f"Groq HTTP {exc.code}: {detail}") from exc
+
+    choices = raw.get("choices") or []
+    if not choices:
+        raise RuntimeError("Groq returned no choices.")
+    content = str(choices[0].get("message", {}).get("content", "")).strip()
+    return _parse_json_object(content)
+
+
 def _resolve_backend(settings: Settings) -> str:
     if settings.genai_mode == "off" or settings.max_genai_clauses == 0:
         return "off"
     if settings.genai_mode == "offline":
         return "offline"
-    if settings.genai_mode == "gemini":
-        return "gemini"
-    if settings.genai_mode == "openai":
-        return "openai"
-    # auto mode: prefer Gemini if configured, else OpenAI if configured, else offline fallback
+    if settings.genai_mode in {"groq", "gemini", "openai"}:
+        return settings.genai_mode
+    # auto mode: prefer Groq/Gemini/OpenAI if configured, else offline fallback
+    if settings.groq_api_key:
+        return "groq"
     if settings.gemini_api_key:
         return "gemini"
     if settings.openai_api_key:
@@ -363,9 +417,19 @@ def generate_bounded_briefs(
     fallback_reason: str | None = None
     actual_backend = chosen_backend
 
-    if chosen_backend in {"gemini", "openai"}:
+    if chosen_backend in {"groq", "gemini", "openai"}:
+        model_label = (
+            settings.groq_model
+            if chosen_backend == "groq"
+            else settings.gemini_model if chosen_backend == "gemini" else settings.openai_model
+        )
         try:
-            parsed = _call_gemini(prompt, settings) if chosen_backend == "gemini" else _call_openai(prompt, settings)
+            if chosen_backend == "groq":
+                parsed = _call_groq(prompt, settings)
+            elif chosen_backend == "gemini":
+                parsed = _call_gemini(prompt, settings)
+            else:
+                parsed = _call_openai(prompt, settings)
             executive_tldr = str(parsed.get("executive_tldr", "")).strip()
             raw_briefs = parsed.get("briefs") or []
             by_id = {c.span.clause_id: c for c in selected}
@@ -376,10 +440,10 @@ def generate_bounded_briefs(
                         clause_id=cid,
                         plain_english=str(item.get("plain_english", "")).strip(),
                         review_question=str(item.get("review_question", "")).strip(),
-                        backend_used=f"{chosen_backend}:{settings.gemini_model if chosen_backend == 'gemini' else settings.openai_model}",
+                        backend_used=f"{chosen_backend}:{model_label}",
                         grounded_triggers=[t.label for t in by_id[cid].risk.triggers],
                     )
-            actual_backend = f"{chosen_backend}:{settings.gemini_model if chosen_backend == 'gemini' else settings.openai_model}"
+            actual_backend = f"{chosen_backend}:{model_label}"
         except Exception as exc:
             fallback_reason = f"{chosen_backend} unavailable ({exc}); fell back to offline synthesizer."
             actual_backend = "offline-deterministic"

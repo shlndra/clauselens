@@ -8,7 +8,7 @@ from typing import Literal
 
 from pydantic import BaseModel, Field
 
-GenAIMode = Literal["auto", "offline", "gemini", "openai", "off"]
+GenAIMode = Literal["auto", "offline", "groq", "gemini", "openai", "off"]
 
 PACKAGE_ROOT = Path(__file__).resolve().parent
 PROJECT_ROOT = PACKAGE_ROOT.parent.parent
@@ -53,6 +53,8 @@ class Settings(BaseModel):
     """Runtime settings for ClauseLens NLP and bounded GenAI layers."""
 
     genai_mode: GenAIMode = "auto"
+    groq_api_key: str | None = None
+    groq_model: str = "qwen/qwen3.8-27b"
     gemini_api_key: str | None = None
     gemini_model: str = "gemini-2.5-flash"
     openai_api_key: str | None = None
@@ -71,7 +73,7 @@ class Settings(BaseModel):
         """Build Settings from environment variables and optional .env file."""
         load_dotenv_file(env_path)
         raw_mode = (genai_mode_override or os.getenv("CLAUSELENS_GENAI_MODE", "auto")).strip().lower()
-        if raw_mode not in {"auto", "offline", "gemini", "openai", "off"}:
+        if raw_mode not in {"auto", "offline", "groq", "gemini", "openai", "off"}:
             raw_mode = "auto"
 
         raw_max = os.getenv("CLAUSELENS_MAX_GENAI_CLAUSES", "3").strip()
@@ -83,11 +85,14 @@ class Settings(BaseModel):
             max_clauses = max_genai_clauses_override
         max_clauses = max(0, min(10, max_clauses))
 
+        groq_key = os.getenv("GROQ_API_KEY", "").strip() or None
         gemini_key = os.getenv("GEMINI_API_KEY", "").strip() or None
         openai_key = os.getenv("OPENAI_API_KEY", "").strip() or None
 
         return cls(
             genai_mode=raw_mode,  # type: ignore[arg-type]
+            groq_api_key=groq_key,
+            groq_model=os.getenv("GROQ_MODEL", "qwen/qwen3.8-27b").strip() or "qwen/qwen3.8-27b",
             gemini_api_key=gemini_key,
             gemini_model=os.getenv("GEMINI_MODEL", "gemini-2.5-flash").strip() or "gemini-2.5-flash",
             openai_api_key=openai_key,

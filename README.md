@@ -16,10 +16,11 @@ Document (.txt / .md / .docx / .pdf)
   ├─► [Statistical NLP]  NMF Topic Clustering, Keyphrases, Missing Protections Audit & Document Comparison
   │
   └─► [Bounded GenAI ~10%] Top-K Flagged Clauses ONLY (compact JSON digest, never raw document)
-         ├─ auto     ─► uses Gemini or OpenAI if API key is set, else offline deterministic synthesizer
+         ├─ auto     ─► uses Groq, Gemini, or OpenAI if API key is set, else offline deterministic synthesizer
          ├─ offline  ─► zero-API, zero-network linguistic realization over NLP triggers
-         ├─ gemini   ─► Gemini REST API (JSON mode, max 450-600 tokens) with safe offline fallback
-         ├─ openai   ─► OpenAI SDK (JSON mode) with safe offline fallback
+         ├─ groq     ─► Groq Chat Completions (JSON mode, `qwen/qwen3.8-27b`) with safe offline fallback
+         ├─ gemini   ─► Gemini REST API (JSON mode) with safe offline fallback
+         ├─ openai   ─► OpenAI REST API (JSON mode) with safe offline fallback
          └─ off      ─► 100% pure classic NLP mode
 ```
 
@@ -89,9 +90,9 @@ pip install -r requirements-streamlit.txt
 python3 -m streamlit run streamlit_app.py
 ```
 
-### 3. Optional Cloud GenAI Upgrade (`.env`)
+### 4. Optional Cloud GenAI Upgrade (`.env`)
 
-Copy `.env.example` to `.env` and add either `GEMINI_API_KEY` or `OPENAI_API_KEY`:
+Copy `.env.example` to `.env` and add `GROQ_API_KEY`, `GEMINI_API_KEY`, or `OPENAI_API_KEY`:
 
 ```bash
 cp .env.example .env

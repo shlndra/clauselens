@@ -243,9 +243,9 @@ def main() -> None:
         st.header("2. Bounded GenAI Controls")
         genai_mode: GenAIMode = st.selectbox(
             "GenAI Mode",
-            ["auto", "offline", "off", "gemini", "openai"],
+            ["auto", "offline", "off", "groq", "gemini", "openai"],
             index=0,
-            help="'auto' uses Gemini/OpenAI if keys are set, otherwise runs 100% offline deterministic realization.",
+            help="'auto' uses Groq/Gemini/OpenAI if keys are set, otherwise runs 100% offline deterministic realization.",
         )
         max_genai_clauses = st.slider(
             "Max Flagged Clauses Sent to GenAI",
@@ -254,6 +254,7 @@ def main() -> None:
             value=3,
             help="Hard ceiling ensuring GenAI stays tiny and bounded.",
         )
+        session_groq_key = st.text_input("Optional Groq API Key (session only)", type="password")
         session_gemini_key = st.text_input("Optional Gemini API Key (session only)", type="password")
         session_openai_key = st.text_input("Optional OpenAI API Key (session only)", type="password")
 
@@ -261,6 +262,8 @@ def main() -> None:
         genai_mode_override=genai_mode,
         max_genai_clauses_override=max_genai_clauses,
     )
+    if session_groq_key.strip():
+        settings.groq_api_key = session_groq_key.strip()
     if session_gemini_key.strip():
         settings.gemini_api_key = session_gemini_key.strip()
     if session_openai_key.strip():

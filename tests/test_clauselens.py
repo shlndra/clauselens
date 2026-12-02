@@ -159,6 +159,41 @@ class TestBoundedGenAIAndPipeline(unittest.TestCase):
         briefed_ids = {c.span.clause_id for c in report.clauses if c.genai_brief is not None}
         self.assertEqual(briefed_ids, {c.span.clause_id for c in top_two})
 
+    def test_groq_valid_json_and_fallback(self) -> None:
+        settings = Settings(
+            genai_mode="groq",
+            groq_api_key="gsk-fake-test-key",
+            max_genai_clauses=2,
+        )
+        pipeline = ClauseLensPipeline(settings=settings)
+        sample_path = SAMPLES_DIR / "privacy_policy_sample.txt"
+
+        off_report = ClauseLensPipeline.with_mode(genai_mode="off").analyze_file(sample_path)
+        top_two = sorted(off_report.clauses, key=lambda c: c.risk.score, reverse=True)[:2]
+        mock_payload = {
+            "executive_tldr": "Mock Groq TL;DR focused on data sharing and arbitration.",
+            "briefs": [
+                {
+                    "clause_id": c.span.clause_id,
+                    "plain_english": f"Groq plain summary for {c.span.clause_id}.",
+                    "review_question": f"Can we narrow {c.span.clause_id}?",
+                }
+                for c in top_two
+            ],
+        }
+        with patch("clauselens.genai_brief._call_groq", return_value=mock_payload):
+            report = pipeline.analyze_file(sample_path)
+
+        self.assertEqual(report.genai_usage.backend_used, "groq:qwen/qwen3.8-27b")
+        self.assertIsNone(report.genai_usage.fallback_reason)
+        self.assertEqual(report.genai_usage.executive_tldr, mock_payload["executive_tldr"])
+
+        with patch("clauselens.genai_brief._call_groq", side_effect=RuntimeError("rate limited")):
+            fallback_report = pipeline.analyze_file(sample_path)
+
+        self.assertEqual(fallback_report.genai_usage.backend_used, "offline-deterministic")
+        self.assertIn("rate limited", fallback_report.genai_usage.fallback_reason or "")
+
     def test_docx_loading_and_document_comparison(self) -> None:
         import docx  # type: ignore[import-untyped]
 
