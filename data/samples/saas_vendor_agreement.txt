@@ -1,0 +1,31 @@
+CLOUDFLOW MASTER SERVICES AGREEMENT
+
+1. Definitions and Scope
+"Customer" means the entity executing an Order Form, and "Provider" means CloudFlow Systems Inc. "Customer Data" means electronic data submitted by Customer to the SaaS Platform during the Subscription Term.
+
+2. Subscription Term and Auto-Renewal
+This Agreement commences on the Effective Date of January 15, 2026 and remains in effect for an initial twelve-month period. Thereafter, the Subscription Term shall automatically renew for successive one-year periods unless Customer delivers written notice of non-renewal via certified mail at least 90 days prior to the expiration of the current term.
+
+3. Fees and Payment Terms
+Customer shall pay all subscription fees specified in the Order Form within 30 days of invoice date in USD. All fees are non-cancelable and non-refundable regardless of usage volume. Provider may increase subscription fees upon each renewal at its sole discretion. Overdue amounts accrue interest at 1.5% per month.
+
+4. License and Intellectual Property
+Provider retains all right, title, and interest in and to the Platform, algorithms, and documentation. Customer grants Provider a worldwide, perpetual, irrevocable, royalty-free, sublicensable license to host, modify, distribute, and create derivative works from Customer feedback and usage telemetry, and reserves the right to train machine learning models on aggregated usage data.
+
+5. Confidentiality
+Each party shall hold the other party's Confidential Information in strict confidence using reasonable care and shall not disclose it to third parties without prior written consent. Confidentiality obligations survive termination for three years and exclude publicly available or independently developed information.
+
+6. Suspension and Termination
+Provider reserves the right to suspend or terminate Customer access immediately without prior notice and without liability if Provider determines in its sole discretion that Customer poses a reputational, operational, or security risk. Early termination by Customer does not waive remaining committed annual fees.
+
+7. Customer Indemnification
+Customer shall indemnify, defend, and hold harmless Provider, its affiliates, officers, and employees from and against any and all claims, damages, regulatory fines, and attorneys' fees arising out of Customer Data or Customer's use of the Platform, without any monetary cap.
+
+8. Warranties and Disclaimers
+THE PLATFORM IS PROVIDED ON AN "AS IS" AND "AS AVAILABLE" BASIS WITHOUT WARRANTIES OF ANY KIND, EXPRESS OR IMPLIED. Provider specifically disclaims all implied warranties of merchantability, fitness for a particular purpose, and non-infringement.
+
+9. Limitation of Liability
+Under no circumstances shall Provider or its suppliers be liable for any indirect, incidental, consequential, punitive, or lost-profit damages. Provider's total aggregate liability arising out of this Agreement shall not exceed one hundred dollars ($100) or the fees paid in the past three months, whichever is less.
+
+10. Unilateral Amendments and Governing Law
+Provider may modify or update these terms at any time in its sole discretion without prior notice, and Customer's continued use of the Platform constitutes binding acceptance of the revised terms. This Agreement is governed by the laws of the State of Delaware, and all disputes shall be resolved exclusively by binding arbitration in San Francisco, California, waiving any right to a jury trial or class action.

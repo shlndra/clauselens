@@ -1,0 +1,22 @@
+NOVAAPP PRIVACY POLICY & TERMS OF USE
+
+1. Information We Collect
+NovaApp Technologies LLC collects personal information including your full name, email address, phone number, IP address, geolocation coordinates, device identifiers, and in-app behavioral telemetry whenever you access our mobile or web applications.
+
+2. Third-Party Data Sharing and Advertising
+We may share your personal data with third-party advertising networks, data brokers, analytics vendors, and corporate affiliates for cross-contextual behavioral profiling, targeted marketing, and commercial monetization. We may also use user prompts and uploaded media to train artificial intelligence models.
+
+3. Data Retention and Security
+We retain personal information indefinitely or for as long as necessary to fulfill business purposes, resolve disputes, and maintain archival backups, even after account deactivation. While we employ industry-standard encryption in transit, NovaApp does not guarantee uninterrupted security against unauthorized access.
+
+4. User Content License
+You retain nominal ownership of content you upload, but you grant NovaApp a perpetual, irrevocable, worldwide, royalty-free, transferable, and sublicensable license to reproduce, adapt, publish, and distribute your content across any media now known or later developed.
+
+5. Account Termination and Policy Changes
+NovaApp may suspend or terminate your account at any time without notice or liability in its sole discretion. We reserve the right to modify this Policy at any time without prior notice, and your continued use constitutes binding acceptance of all updates.
+
+6. Dispute Resolution and Class Action Waiver
+Any claim or dispute arising out of this Policy shall be resolved solely by mandatory binding arbitration administered by JAMS in New York, New York. You waive any right to a jury trial and agree not to participate in any class action or representative action against NovaApp.
+
+7. User Privacy Requests
+California and EEA residents may submit inquiries to privacy@novaapp.example within 30 days to request access to stored profile records, subject to identity verification and statutory exemptions.

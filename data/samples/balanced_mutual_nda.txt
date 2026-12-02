@@ -1,0 +1,22 @@
+MUTUAL NON-DISCLOSURE AGREEMENT
+
+1. Purpose and Parties
+This Mutual Non-Disclosure Agreement is entered into as of March 1, 2026 between Acme Robotics Inc. ("Disclosing Party") and Northstar Analytics Ltd. ("Receiving Party") solely to evaluate a potential commercial partnership.
+
+2. Confidential Information and Standard Exceptions
+Each party shall protect the other party's Confidential Information using at least the same degree of care it uses for its own confidential material, and never less than reasonable care. Confidential Information does not include information that is publicly available without breach, was rightfully known prior to receipt, or is independently developed without reference to the other party's disclosures.
+
+3. Use Restrictions and Permitted Disclosures
+Receiving Party shall use Confidential Information strictly for evaluating the partnership and may share it only with employees and legal advisors who have a need to know and are bound by written confidentiality duties. If legally compelled by court order, Receiving Party shall give prompt prior written notice so the other party may seek protective relief.
+
+4. Term, Termination, and Return of Materials
+Either party may terminate this Agreement upon 30 days prior written notice. Upon termination or written request, each party shall promptly return or certify destruction of all Confidential Information within 30 days. Confidentiality obligations survive termination for five years.
+
+5. Intellectual Property and No License
+Neither party grants any license, ownership interest, or rights in any patents, copyrights, trademarks, or trade secrets except the limited right to review materials during the evaluation.
+
+6. Remedies and Limitation of Liability
+Neither party shall be liable for indirect, incidental, or consequential damages arising under this Agreement, except for willful misconduct or intentional breach of confidentiality obligations. Each party's aggregate liability is mutually capped at $250,000.
+
+7. Governing Law and Mutual Amendments
+This Agreement is governed by the laws of the State of New York, and any dispute shall be preceded by 30 days of good-faith executive negotiation. Amendments require mutual written agreement signed by both parties, and neither party may assign this Agreement without prior written consent except in connection with a merger.

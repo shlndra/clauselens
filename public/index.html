@@ -1,0 +1,720 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ClauseLens · NLP Contract & Policy Clause Analyzer</title>
+  <style>
+    :root {
+      --bg: #0b1120;
+      --surface: #111827;
+      --surface-2: #1e293b;
+      --border: #334155;
+      --text: #f1f5f9;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --accent-2: #818cf8;
+      --low: #16a34a;
+      --medium: #d97706;
+      --high: #dc2626;
+      --critical: #991b1b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    header {
+      border-bottom: 1px solid var(--border);
+      background: linear-gradient(135deg, #0f172a 0%, #172554 100%);
+      padding: 20px 28px;
+    }
+    .wrap { max-width: 1280px; margin: 0 auto; }
+    .header-row { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 12px; }
+    h1 { margin: 0; font-size: 1.55rem; letter-spacing: -0.02em; }
+    .subtitle { margin: 4px 0 0; color: #cbd5e1; font-size: 0.92rem; }
+    .pill-split {
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.82rem;
+      color: #bae6fd;
+      white-space: nowrap;
+    }
+    main { padding: 24px 28px 48px; }
+    .layout { display: grid; grid-template-columns: 340px 1fr; gap: 22px; align-items: start; }
+    @media (max-width: 960px) { .layout { grid-template-columns: 1fr; } }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+    }
+    .card h2, .card h3 { margin-top: 0; font-size: 1.05rem; }
+    label { display: block; font-size: 0.82rem; color: var(--muted); margin: 12px 0 5px; font-weight: 600; }
+    select, input[type="text"], input[type="password"], input[type="file"], textarea {
+      width: 100%;
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 9px 11px;
+      font-size: 0.9rem;
+      font-family: inherit;
+    }
+    textarea { min-height: 170px; resize: vertical; font-size: 0.84rem; line-height: 1.45; }
+    .btn {
+      width: 100%;
+      margin-top: 14px;
+      padding: 10px 16px;
+      border: none;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 0.92rem;
+      cursor: pointer;
+      color: #082f49;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      transition: opacity 0.15s ease;
+    }
+    .btn:hover { opacity: 0.92; }
+    .btn:disabled { opacity: 0.5; cursor: not-allowed; }
+    .btn-secondary {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      width: auto;
+      margin-top: 0;
+      padding: 7px 12px;
+      font-size: 0.82rem;
+    }
+
+    .kpi-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(175px, 1fr)); gap: 12px; margin-bottom: 16px; }
+    .kpi {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px 14px;
+    }
+    .kpi .k-label { font-size: 0.76rem; color: var(--muted); text-transform: uppercase; letter-spacing: 0.04em; }
+    .kpi .k-val { font-size: 1.35rem; font-weight: 800; margin: 4px 0 2px; }
+    .kpi .k-sub { font-size: 0.78rem; color: var(--muted); }
+
+    .banner {
+      border-radius: 10px;
+      padding: 12px 15px;
+      margin-bottom: 14px;
+      font-size: 0.9rem;
+      border: 1px solid var(--border);
+      background: rgba(56, 189, 248, 0.08);
+    }
+    .banner.warn { background: rgba(217, 119, 6, 0.12); border-color: rgba(217, 119, 6, 0.45); }
+
+    .workload-bar {
+      height: 12px;
+      border-radius: 999px;
+      background: var(--surface-2);
+      overflow: hidden;
+      display: flex;
+      margin: 8px 0 4px;
+      border: 1px solid var(--border);
+    }
+    .wb-nlp { background: #0ea5e9; height: 100%; }
+    .wb-genai { background: #a855f7; height: 100%; }
+
+    .tabs { display: flex; gap: 8px; border-bottom: 1px solid var(--border); margin-bottom: 16px; flex-wrap: wrap; }
+    .tab-btn {
+      background: transparent;
+      color: var(--muted);
+      border: none;
+      border-bottom: 2px solid transparent;
+      padding: 9px 14px;
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+    .tab-btn.active { color: var(--accent); border-bottom-color: var(--accent); }
+    .tab-panel { display: none; }
+    .tab-panel.active { display: block; }
+
+    .badge {
+      display: inline-block;
+      padding: 2px 9px;
+      border-radius: 999px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: white;
+    }
+    .badge-LOW { background: var(--low); }
+    .badge-MEDIUM { background: var(--medium); }
+    .badge-HIGH { background: var(--high); }
+    .badge-CRITICAL { background: var(--critical); }
+
+    .pill {
+      display: inline-block;
+      padding: 2px 8px;
+      margin: 2px 4px 2px 0;
+      border-radius: 6px;
+      font-size: 0.76rem;
+      background: rgba(56, 189, 248, 0.12);
+      border: 1px solid rgba(56, 189, 248, 0.3);
+      color: #bae6fd;
+    }
+
+    .filters { display: flex; gap: 10px; flex-wrap: wrap; margin-bottom: 14px; align-items: center; }
+    .filters select { width: auto; min-width: 170px; }
+
+    details.clause {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      margin-bottom: 10px;
+      padding: 12px 15px;
+    }
+    details.clause summary {
+      cursor: pointer;
+      font-weight: 600;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      list-style: none;
+    }
+    details.clause summary::-webkit-details-marker { display: none; }
+    .clause-body { margin-top: 12px; padding-top: 12px; border-top: 1px solid var(--border); font-size: 0.88rem; }
+    .two-col { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; }
+    @media (max-width: 760px) { .two-col { grid-template-columns: 1fr; } }
+
+    .genai-box {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: 8px;
+      background: rgba(168, 85, 247, 0.12);
+      border: 1px solid rgba(168, 85, 247, 0.4);
+    }
+    .extractive-box {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      background: rgba(56, 189, 248, 0.08);
+      border-left: 3px solid var(--accent);
+      font-size: 0.85rem;
+    }
+
+    .chart-row { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-bottom: 16px; }
+    @media (max-width: 760px) { .chart-row { grid-template-columns: 1fr; } }
+    .bar-item { display: grid; grid-template-columns: 130px 1fr 44px; align-items: center; gap: 8px; margin: 6px 0; font-size: 0.8rem; }
+    .bar-track { height: 10px; background: var(--surface-2); border-radius: 999px; overflow: hidden; }
+    .bar-fill { height: 100%; border-radius: 999px; }
+
+    pre {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 12px;
+      overflow-x: auto;
+      font-size: 0.78rem;
+      color: #cbd5e1;
+    }
+    table { width: 100%; border-collapse: collapse; font-size: 0.83rem; }
+    th, td { text-align: left; padding: 8px 10px; border-bottom: 1px solid var(--border); }
+    th { color: var(--muted); font-size: 0.76rem; text-transform: uppercase; }
+    .muted { color: var(--muted); }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap header-row">
+      <div>
+        <h1>⚖️ ClauseLens — Contract &amp; Policy Clause Analyzer</h1>
+        <p class="subtitle">spaCy NER · Dependency Modality · TF-IDF + LogisticRegression · TextRank · NMF Topics · Bounded GenAI Micro-Brief</p>
+      </div>
+      <div class="pill-split">~90% Classic NLP Core &nbsp;+&nbsp; ~10% Bounded GenAI</div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <div class="layout">
+      <aside class="card">
+        <h2>1. Document Input</h2>
+        <label for="sourceMode">Input Mode</label>
+        <select id="sourceMode">
+          <option value="sample">Built-in Sample Contract / Policy</option>
+          <option value="paste">Paste Custom Contract Text</option>
+          <option value="file">Upload File (.txt, .md, .docx)</option>
+        </select>
+
+        <div id="sampleGroup">
+          <label for="sampleSelect">Choose Sample</label>
+          <select id="sampleSelect"></select>
+        </div>
+
+        <div id="fileGroup" style="display:none;">
+          <label for="fileInput">Upload Agreement (.txt, .md, .docx)</label>
+          <input type="file" id="fileInput" accept=".txt,.md,.docx" />
+        </div>
+
+        <label for="docName">Document Title</label>
+        <input type="text" id="docName" value="saas_vendor_agreement.txt" />
+
+        <div id="textGroup">
+          <label for="docText">Contract / Policy Text</label>
+          <textarea id="docText" placeholder="Paste contract or privacy policy text..."></textarea>
+        </div>
+
+        <hr style="border:none;border-top:1px solid var(--border);margin:16px 0;" />
+        <h2>2. Bounded GenAI Controls</h2>
+
+        <label for="genaiMode">GenAI Backend Mode</label>
+        <select id="genaiMode">
+          <option value="auto" selected>auto (Cloud if key set, else Offline)</option>
+          <option value="offline">offline (Deterministic Linguistic Brief)</option>
+          <option value="off">off (100% Pure Classic NLP)</option>
+          <option value="gemini">gemini (Requires API Key)</option>
+          <option value="openai">openai (Requires API Key)</option>
+        </select>
+
+        <label for="maxGenai">Max Flagged Clauses Sent to GenAI: <span id="maxGenaiVal">3</span></label>
+        <input type="range" id="maxGenai" min="0" max="6" value="3" style="width:100%;" />
+
+        <label for="geminiKey">Optional Gemini Key (session only)</label>
+        <input type="password" id="geminiKey" placeholder="AIza... (optional)" />
+
+        <label for="openaiKey">Optional OpenAI Key (session only)</label>
+        <input type="password" id="openaiKey" placeholder="sk-... (optional)" />
+
+        <button class="btn" id="analyzeBtn">Analyze Document</button>
+        <p id="statusMsg" class="muted" style="font-size:0.8rem;margin:8px 0 0;"></p>
+      </aside>
+
+      <section>
+        <div class="kpi-grid">
+          <div class="kpi">
+            <div class="k-label">Overall Risk</div>
+            <div class="k-val" id="kpiRisk">—</div>
+            <div class="k-sub" id="kpiRiskLevel">Waiting for analysis</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Clauses / Words</div>
+            <div class="k-val" id="kpiSize">—</div>
+            <div class="k-sub" id="kpiReadability">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">NLP vs GenAI Split</div>
+            <div class="k-val" id="kpiSplit">—</div>
+            <div class="workload-bar"><div class="wb-nlp" id="barNlp" style="width:100%"></div><div class="wb-genai" id="barGenai" style="width:0%"></div></div>
+            <div class="k-sub" id="kpiBackend">—</div>
+          </div>
+          <div class="kpi">
+            <div class="k-label">Classifier 5-Fold CV</div>
+            <div class="k-val" id="kpiCv">—</div>
+            <div class="k-sub" id="kpiF1">240 clauses · 10 classes</div>
+          </div>
+        </div>
+
+        <div id="tldrBanner" class="banner" style="display:none;"></div>
+        <div id="missingBanner" class="banner warn" style="display:none;"></div>
+        <div id="fallbackBanner" class="banner warn" style="display:none;"></div>
+
+        <div class="tabs">
+          <button class="tab-btn active" data-tab="clauses">📋 Clause Risk &amp; NLP Inspector</button>
+          <button class="tab-btn" data-tab="audit">🔬 Topics, Keyphrases &amp; GenAI Audit</button>
+          <button class="tab-btn" data-tab="compare">⚖️ Compare Two Documents</button>
+        </div>
+
+        <div id="tab-clauses" class="tab-panel active">
+          <div class="chart-row">
+            <div class="card">
+              <h3>Clause Risk Scores</h3>
+              <div id="riskChart"></div>
+            </div>
+            <div class="card">
+              <h3>Deontic Modality Distribution</h3>
+              <div id="modalityChart"></div>
+            </div>
+          </div>
+
+          <div class="filters">
+            <select id="filterRisk">
+              <option value="ALL">All Risk Levels</option>
+              <option value="CRITICAL">CRITICAL</option>
+              <option value="HIGH">HIGH</option>
+              <option value="MEDIUM">MEDIUM</option>
+              <option value="LOW">LOW</option>
+            </select>
+            <select id="filterCat">
+              <option value="ALL">All Categories</option>
+            </select>
+            <span id="clauseCountLabel" class="muted" style="font-size:0.84rem;"></span>
+          </div>
+
+          <div id="clausesContainer"></div>
+        </div>
+
+        <div id="tab-audit" class="tab-panel">
+          <div class="two-col" style="margin-bottom:14px;">
+            <div class="card">
+              <h3>NMF Latent Topic Clusters</h3>
+              <div id="topicsBox"></div>
+              <h3 style="margin-top:16px;">Top TF-IDF Keyphrases</h3>
+              <div id="keyphrasesBox"></div>
+            </div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
+                <h3 style="margin:0;">Bounded GenAI Audit</h3>
+                <button class="btn btn-secondary" id="downloadJsonBtn" type="button">Download JSON</button>
+              </div>
+              <pre id="auditJsonBox">{}</pre>
+            </div>
+          </div>
+          <div class="card">
+            <h3>Exact Distilled JSON Payload Sent to GenAI (Never Raw Full Contract)</h3>
+            <pre id="digestsJsonBox">[]</pre>
+          </div>
+        </div>
+
+        <div id="tab-compare" class="tab-panel">
+          <div class="card" style="margin-bottom:14px;">
+            <h3>TF-IDF Cosine Clause Comparison</h3>
+            <div class="two-col">
+              <div>
+                <label for="cmpA">Document A</label>
+                <select id="cmpA"></select>
+              </div>
+              <div>
+                <label for="cmpB">Document B</label>
+                <select id="cmpB"></select>
+              </div>
+            </div>
+            <button class="btn" id="compareBtn" style="max-width:260px;">Compare Documents</button>
+          </div>
+          <div id="compareResult"></div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let samples = [];
+    let currentData = null;
+
+    const escapeHtml = (str) => String(str ?? "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-panel").forEach((p) => p.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    const sourceMode = document.getElementById("sourceMode");
+    const sampleSelect = document.getElementById("sampleSelect");
+    const docName = document.getElementById("docName");
+    const docText = document.getElementById("docText");
+    const maxGenai = document.getElementById("maxGenai");
+    const maxGenaiVal = document.getElementById("maxGenaiVal");
+
+    maxGenai.addEventListener("input", () => { maxGenaiVal.textContent = maxGenai.value; });
+
+    sourceMode.addEventListener("change", () => {
+      const m = sourceMode.value;
+      document.getElementById("sampleGroup").style.display = m === "sample" ? "block" : "none";
+      document.getElementById("fileGroup").style.display = m === "file" ? "block" : "none";
+      document.getElementById("textGroup").style.display = m === "file" ? "none" : "block";
+      if (m === "sample" && samples.length) {
+        const chosen = samples.find((s) => s.name === sampleSelect.value) || samples[0];
+        docName.value = chosen.name;
+        docText.value = chosen.text;
+      }
+    });
+
+    sampleSelect.addEventListener("change", () => {
+      const chosen = samples.find((s) => s.name === sampleSelect.value);
+      if (chosen) {
+        docName.value = chosen.name;
+        docText.value = chosen.text;
+      }
+    });
+
+    async function loadInitialSamples() {
+      const res = await fetch("/api/samples");
+      const data = await res.json();
+      samples = data.samples || [];
+      sampleSelect.innerHTML = "";
+      const cmpA = document.getElementById("cmpA");
+      const cmpB = document.getElementById("cmpB");
+      cmpA.innerHTML = "";
+      cmpB.innerHTML = "";
+      samples.forEach((s, idx) => {
+        const opt = new Option(`${s.name} (${s.word_count} words)`, s.name);
+        sampleSelect.add(opt);
+        cmpA.add(new Option(s.name, s.name));
+        cmpB.add(new Option(s.name, s.name));
+        if (s.name.includes("saas")) sampleSelect.selectedIndex = idx;
+      });
+      if (samples.length >= 3) cmpB.selectedIndex = 0; // balanced_mutual_nda vs privacy/saas
+      const saasIdx = samples.findIndex((s) => s.name.includes("saas"));
+      if (saasIdx >= 0) cmpA.selectedIndex = saasIdx;
+
+      const selected = samples.find((s) => s.name === sampleSelect.value) || samples[0];
+      if (selected) {
+        docName.value = selected.name;
+        docText.value = selected.text;
+        await runAnalysis();
+      }
+    }
+
+    async function runAnalysis() {
+      const btn = document.getElementById("analyzeBtn");
+      const status = document.getElementById("statusMsg");
+      btn.disabled = true;
+      status.textContent = "Running spaCy NER, TF-IDF classification, risk scoring & bounded brief...";
+
+      try {
+        let res;
+        if (sourceMode.value === "file") {
+          const f = document.getElementById("fileInput").files[0];
+          if (!f) throw new Error("Please select a .txt, .md, or .docx file to upload.");
+          const fd = new FormData();
+          fd.append("file", f);
+          fd.append("genai_mode", document.getElementById("genaiMode").value);
+          fd.append("max_genai_clauses", maxGenai.value);
+          fd.append("gemini_api_key", document.getElementById("geminiKey").value);
+          fd.append("openai_api_key", document.getElementById("openaiKey").value);
+          res = await fetch("/api/analyze-file", { method: "POST", body: fd });
+        } else {
+          res = await fetch("/api/analyze", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              document_name: docName.value || "Untitled Document",
+              text: docText.value,
+              genai_mode: document.getElementById("genaiMode").value,
+              max_genai_clauses: Number(maxGenai.value),
+              gemini_api_key: document.getElementById("geminiKey").value || null,
+              openai_api_key: document.getElementById("openaiKey").value || null,
+            }),
+          });
+        }
+        const payload = await res.json();
+        if (!res.ok) throw new Error(payload.detail || "Analysis failed.");
+        currentData = payload;
+        renderReport(payload);
+        status.textContent = "Analysis complete.";
+      } catch (err) {
+        status.textContent = "Error: " + err.message;
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    function renderReport(data) {
+      const r = data.report;
+      const m = r.metrics;
+      const g = r.genai_usage;
+
+      document.getElementById("kpiRisk").innerHTML = `${m.overall_risk_score}/100 <span class="badge badge-${m.overall_risk_level}">${m.overall_risk_level}</span>`;
+      document.getElementById("kpiRiskLevel").textContent = `${(r.missing_protections || []).length} missing baseline protection(s)`;
+      document.getElementById("kpiSize").textContent = `${m.total_clauses} clauses`;
+      document.getElementById("kpiReadability").textContent = `${m.total_words} words · Grade ${m.avg_readability_grade} · Passive ${m.passive_voice_pct}%`;
+      document.getElementById("kpiSplit").textContent = `${g.nlp_workload_pct.toFixed(1)}% NLP`;
+      document.getElementById("barNlp").style.width = `${g.nlp_workload_pct}%`;
+      document.getElementById("barGenai").style.width = `${g.genai_workload_pct}%`;
+      document.getElementById("kpiBackend").textContent = `${g.clauses_sent_to_genai}/${g.total_clauses} clauses · ${g.backend_used}`;
+      document.getElementById("kpiCv").textContent = `${(m.classifier_cv_accuracy * 100).toFixed(1)}%`;
+      document.getElementById("kpiF1").textContent = `Macro-F1 ${(m.classifier_cv_macro_f1 * 100).toFixed(1)}% (5-fold CV)`;
+
+      const tldrBanner = document.getElementById("tldrBanner");
+      if (g.executive_tldr) {
+        tldrBanner.style.display = "block";
+        tldrBanner.innerHTML = `<strong>Executive TL;DR:</strong> ${escapeHtml(g.executive_tldr)}`;
+      } else {
+        tldrBanner.style.display = "none";
+      }
+
+      const missingBanner = document.getElementById("missingBanner");
+      if (r.missing_protections && r.missing_protections.length) {
+        missingBanner.style.display = "block";
+        missingBanner.innerHTML = `<strong>Missing Standard Protections (NLP Audit):</strong> ` +
+          r.missing_protections.map((mp) => `<span class="pill">${escapeHtml(mp.category)} (${mp.importance})</span>`).join(" ");
+      } else {
+        missingBanner.style.display = "none";
+      }
+
+      const fallbackBanner = document.getElementById("fallbackBanner");
+      if (g.fallback_reason) {
+        fallbackBanner.style.display = "block";
+        fallbackBanner.textContent = "GenAI Fallback Notice: " + g.fallback_reason;
+      } else {
+        fallbackBanner.style.display = "none";
+      }
+
+      // Charts
+      const riskColors = { LOW: "#16a34a", MEDIUM: "#d97706", HIGH: "#dc2626", CRITICAL: "#991b1b" };
+      document.getElementById("riskChart").innerHTML = r.clauses.map((c) => `
+        <div class="bar-item">
+          <span title="${escapeHtml(c.span.section_title)}">${escapeHtml(c.span.clause_id)} · ${escapeHtml(c.span.section_title.slice(0, 14))}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${c.risk.score}%;background:${riskColors[c.risk.level] || '#38bdf8'}"></div></div>
+          <span><strong>${c.risk.score}</strong></span>
+        </div>
+      `).join("");
+
+      const modCounts = m.modality_distribution || {};
+      const maxMod = Math.max(1, ...Object.values(modCounts));
+      document.getElementById("modalityChart").innerHTML = Object.entries(modCounts).map(([mod, cnt]) => `
+        <div class="bar-item">
+          <span>${escapeHtml(mod)}</span>
+          <div class="bar-track"><div class="bar-fill" style="width:${(cnt / maxMod) * 100}%;background:#38bdf8"></div></div>
+          <span><strong>${cnt}</strong></span>
+        </div>
+      `).join("");
+
+      // Populate category filter
+      const catSel = document.getElementById("filterCat");
+      const prevCat = catSel.value;
+      const cats = [...new Set(r.clauses.map((c) => c.classification.category))].sort();
+      catSel.innerHTML = `<option value="ALL">All Categories</option>` + cats.map((c) => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join("");
+      if (cats.includes(prevCat)) catSel.value = prevCat;
+
+      renderClauses();
+
+      // Audit tab
+      document.getElementById("topicsBox").innerHTML = (r.topics && r.topics.length)
+        ? r.topics.map((t) => `<p style="margin:6px 0;font-size:0.86rem;"><strong>Topic ${t.cluster_id}: ${escapeHtml(t.label)}</strong><br><span class="muted">Terms: ${escapeHtml(t.top_terms.join(", "))} · Clauses: ${escapeHtml(t.clause_ids.join(", "))}</span></p>`).join("")
+        : `<p class="muted">Document too short for multi-topic NMF clustering.</p>`;
+
+      document.getElementById("keyphrasesBox").innerHTML = (r.top_keyphrases || [])
+        .map((kp) => `<span class="pill">${escapeHtml(kp)}</span>`).join(" ");
+
+      document.getElementById("auditJsonBox").textContent = JSON.stringify({
+        mode_requested: g.mode_requested,
+        backend_used: g.backend_used,
+        clauses_sent_to_genai: `${g.clauses_sent_to_genai} / ${g.total_clauses}`,
+        document_words_processed_by_nlp: g.doc_word_count,
+        distilled_digest_words_sent_to_genai: g.genai_input_words,
+        estimated_input_tokens: g.estimated_input_tokens,
+        estimated_output_tokens: g.estimated_output_tokens,
+        nlp_workload_pct: g.nlp_workload_pct,
+        genai_workload_pct: g.genai_workload_pct,
+      }, null, 2);
+
+      document.getElementById("digestsJsonBox").textContent = JSON.stringify(data.genai_digests || [], null, 2);
+    }
+
+    function renderClauses() {
+      if (!currentData) return;
+      const all = currentData.report.clauses;
+      const rf = document.getElementById("filterRisk").value;
+      const cf = document.getElementById("filterCat").value;
+      const list = all.filter((c) => (rf === "ALL" || c.risk.level === rf) && (cf === "ALL" || c.classification.category === cf));
+      document.getElementById("clauseCountLabel").textContent = `Showing ${list.length} of ${all.length} clauses`;
+
+      document.getElementById("clausesContainer").innerHTML = list.map((c) => {
+        const openAttr = (c.risk.level === "HIGH" || c.risk.level === "CRITICAL") ? "open" : "";
+        const triggersHtml = c.risk.triggers.length
+          ? c.risk.triggers.map((t) => `<li><strong>[${t.severity}] ${escapeHtml(t.label)}</strong> (+${t.weight}): <code>${escapeHtml(t.matched_phrase)}</code> — <span class="muted">${escapeHtml(t.rationale)}</span></li>`).join("")
+          : `<li class="muted">No risk patterns triggered.</li>`;
+        const entitiesHtml = c.nlp_features.entities.length
+          ? c.nlp_features.entities.slice(0, 8).map((e) => `<span class="pill">${escapeHtml(e.text)} (${escapeHtml(e.label)})</span>`).join("")
+          : `<span class="muted">None detected.</span>`;
+        const deonticHtml = c.nlp_features.deontic_signals.slice(0, 3).map((s) =>
+          `<div class="muted" style="font-size:0.79rem;">• ${s.modality}${s.negated ? " [NEGATED]" : ""}: <code>${escapeHtml(s.subject || "implicit")}</code> → <code>${escapeHtml(s.modal_verb)}</code></div>`
+        ).join("");
+        const tfidfHtml = (c.classification.discriminative_terms || []).map((t) => `<span class="pill">${escapeHtml(t)}</span>`).join("");
+        const genaiHtml = c.genai_brief ? `
+          <div class="genai-box">
+            <strong>Bounded GenAI Micro-Brief</strong> <span class="muted">(${escapeHtml(c.genai_brief.backend_used)})</span>
+            <p style="margin:6px 0;">${escapeHtml(c.genai_brief.plain_english)}</p>
+            <div><strong>Suggested Review Question:</strong> <em>${escapeHtml(c.genai_brief.review_question)}</em></div>
+          </div>` : "";
+
+        return `
+          <details class="clause" ${openAttr}>
+            <summary>
+              <span>${escapeHtml(c.span.clause_id)} — ${escapeHtml(c.span.section_title)} <span class="muted">[${escapeHtml(c.classification.category)} · ${(c.classification.confidence * 100).toFixed(0)}%]</span></span>
+              <span class="badge badge-${c.risk.level}">${c.risk.level} · ${c.risk.score}/100</span>
+            </summary>
+            <div class="clause-body">
+              <div class="muted" style="font-size:0.8rem;margin-bottom:8px;">
+                Modality: <strong>${escapeHtml(c.nlp_features.primary_modality)}</strong> ·
+                Balance: <strong>${escapeHtml(c.risk.asymmetry)}</strong> ·
+                Playbook Alignment: <strong>${(c.classification.playbook_match_score * 100).toFixed(0)}%</strong> (${escapeHtml(c.classification.nearest_playbook_title)}) ·
+                Readability: Grade ${c.nlp_features.readability_grade} · Passive ${(c.nlp_features.passive_ratio * 100).toFixed(0)}%
+              </div>
+              <div>${tfidfHtml}</div>
+              <p>${escapeHtml(c.span.text)}</p>
+              ${c.risk.extractive_summary ? `<div class="extractive-box"><strong>TextRank Key Sentence:</strong> ${escapeHtml(c.risk.extractive_summary)}</div>` : ""}
+              <div class="two-col" style="margin-top:12px;">
+                <div><strong>Deterministic NLP Risk Triggers</strong><ul style="padding-left:18px;margin:6px 0;">${triggersHtml}</ul></div>
+                <div><strong>NER, Deadlines &amp; Dependency Modality</strong><div style="margin:6px 0;">${entitiesHtml}</div>${deonticHtml}</div>
+              </div>
+              ${genaiHtml}
+            </div>
+          </details>`;
+      }).join("");
+    }
+
+    document.getElementById("filterRisk").addEventListener("change", renderClauses);
+    document.getElementById("filterCat").addEventListener("change", renderClauses);
+    document.getElementById("analyzeBtn").addEventListener("click", runAnalysis);
+
+    document.getElementById("downloadJsonBtn").addEventListener("click", () => {
+      if (!currentData) return;
+      const blob = new Blob([JSON.stringify(currentData.report, null, 2)], { type: "application/json" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = `${(currentData.report.document_name || "report").replace(/\.[^.]+$/, "")}_clauselens.json`;
+      a.click();
+    });
+
+    document.getElementById("compareBtn").addEventListener("click", async () => {
+      const aName = document.getElementById("cmpA").value;
+      const bName = document.getElementById("cmpB").value;
+      const aObj = samples.find((s) => s.name === aName);
+      const bObj = samples.find((s) => s.name === bName);
+      if (!aObj || !bObj) return;
+      const res = await fetch("/api/compare", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          doc_a_name: aObj.name, doc_a_text: aObj.text,
+          doc_b_name: bObj.name, doc_b_text: bObj.text,
+        }),
+      });
+      const comp = await res.json();
+      const rows = (comp.alignments || []).map((p) => `
+        <tr>
+          <td>${escapeHtml(p.clause_a_id)}: ${escapeHtml(p.clause_a_title)} (${p.clause_a_risk})</td>
+          <td>${p.clause_b_id ? `${escapeHtml(p.clause_b_id)}: ${escapeHtml(p.clause_b_title)} (${p.clause_b_risk})` : "—"}</td>
+          <td>${p.similarity_score.toFixed(2)}</td>
+          <td>${p.clause_b_id ? (p.risk_delta >= 0 ? "+" + p.risk_delta : p.risk_delta) : "—"}</td>
+          <td>${escapeHtml(p.status)}</td>
+        </tr>
+      `).join("");
+      document.getElementById("compareResult").innerHTML = `
+        <div class="kpi-grid">
+          <div class="kpi"><div class="k-label">${escapeHtml(comp.doc_a_name)}</div><div class="k-val">${comp.doc_a_risk_score}/100</div></div>
+          <div class="kpi"><div class="k-label">${escapeHtml(comp.doc_b_name)}</div><div class="k-val">${comp.doc_b_risk_score}/100</div></div>
+          <div class="kpi"><div class="k-label">Overall TF-IDF Similarity</div><div class="k-val">${(comp.overall_similarity * 100).toFixed(1)}%</div></div>
+        </div>
+        <div class="card" style="overflow-x:auto;">
+          <table>
+            <thead><tr><th>Doc A Clause</th><th>Matched Doc B Clause</th><th>Cosine Sim</th><th>Risk Delta (A-B)</th><th>Status</th></tr></thead>
+            <tbody>${rows}</tbody>
+          </table>
+        </div>
+      `;
+    });
+
+    loadInitialSamples();
+  </script>
+</body>
+</html>
