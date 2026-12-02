@@ -38,6 +38,20 @@ class TestSegmentationAndNER(unittest.TestCase):
         self.assertEqual(len(clauses[0].sentences), 2)
         self.assertIn("Termination", clauses[1].section_title)
 
+    def test_segments_stacked_headings_with_blank_lines(self) -> None:
+        sample = (
+            "MASTER AGREEMENT\n\n"
+            "1. Scope\n\n"
+            "Vendor shall deliver the software services described in the Order Form.\n\n"
+            "2. Payment\n\n"
+            "Customer shall pay undisputed invoices within 30 days."
+        )
+        clauses = segment_clauses(sample)
+        self.assertEqual(len(clauses), 2)
+        self.assertEqual(clauses[0].section_title, "1. Scope")
+        self.assertTrue(clauses[0].text.startswith("Vendor shall deliver"))
+        self.assertEqual(clauses[1].section_title, "2. Payment")
+
     def test_extracts_negated_prohibition_and_deadlines(self) -> None:
         text = (
             "Customer shall not share Confidential Information with third parties. "

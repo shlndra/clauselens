@@ -106,16 +106,14 @@ def segment_clauses(raw_text: str, model_name: str = "en_core_web_sm") -> list[C
         line = raw_line.strip()
         if not line:
             if current_lines:
-                # Keep a standalone heading attached to the immediately following paragraph
-                if len(current_lines) == 1 and _is_heading_only(current_lines[0]):
+                # Keep standalone or stacked headings attached to the following paragraph
+                if all(_is_heading_only(ln) for ln in current_lines):
                     continue
                 blocks.append("\n".join(current_lines))
                 current_lines = []
             continue
 
-        if current_lines and HEADING_RE.match(line) and not (
-            len(current_lines) == 1 and _is_heading_only(current_lines[0])
-        ):
+        if current_lines and HEADING_RE.match(line) and not all(_is_heading_only(ln) for ln in current_lines):
             blocks.append("\n".join(current_lines))
             current_lines = [line]
         else:

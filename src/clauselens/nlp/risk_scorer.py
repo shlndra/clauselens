@@ -36,11 +36,11 @@ RISK_RULES: tuple[RiskPatternRule, ...] = (
         severity="HIGH",
         weight=26,
         pattern=re.compile(
-            r"\b(?:modify|amend|update|change|revise)\s+(?:these\s+terms|this\s+agreement|fees|pricing|policy)"
-            r".{0,45}\b(?:at\s+any\s+time|sole\s+discretion|without\s+(?:prior\s+)?notice)\b",
+            r"\b(?:modify|amend|update|change|revise)\s+(?:these\s+terms|this\s+agreement|the\s+scope(?:\s+of\s+work)?|deliverables|payment\s+schedules?|fees|pricing|policy)"
+            r".{0,55}\b(?:at\s+any\s+time|sole\s+discretion|without\s+(?:prior\s+)?notice)\b",
             re.I | re.S,
         ),
-        rationale="Allows one party to alter contract terms or pricing unilaterally without explicit bilateral consent.",
+        rationale="Allows one party to alter contract terms, scope, or pricing unilaterally without bilateral consent.",
     ),
     RiskPatternRule(
         rule_id="IMPLIED_ACCEPTANCE",
@@ -83,10 +83,10 @@ RISK_RULES: tuple[RiskPatternRule, ...] = (
         severity="HIGH",
         weight=25,
         pattern=re.compile(
-            r"\b(?:customer|user|you|client|licensee)\s+(?:shall|agrees?\s+to)\s+indemnify,?\s*(?:defend,?\s*)?(?:and\s+)?hold\s+harmless\b",
+            r"\b(?:customer|user|you|client|licensee|contractor|supplier)\s+(?:shall|agrees?\s+to)\s+indemnify,?\s*(?:defend,?\s*)?(?:and\s+)?hold\s+harmless\b",
             re.I,
         ),
-        rationale="Places broad defense and damages liability on the customer/user.",
+        rationale="Places broad defense and damages liability on one party without balanced mutual terms.",
     ),
     RiskPatternRule(
         rule_id="ALL_CLAIMS_NO_CAP",
